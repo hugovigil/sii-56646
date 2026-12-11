@@ -34,9 +34,12 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
 //p4      
-close(tuberia_coordenadas);
-close(tuberia_teclas);
-unlink("FIFO_TECLAS");
+//close(tuberia_coordenadas);
+//close(tuberia_teclas);
+//unlink("FIFO_TECLAS");
+
+//p5
+comunicacion.Close();
 
 //p3 - modificamos destructor
     munmap(pdatos,sizeof(DatosMemCompartida));
@@ -137,7 +140,11 @@ void CMundo::OnTimer(int value)
 
 //p4 - lee tuberia que mando el server, guarda en cad, devuelve en n lo que leyo. y el scanf reparte los 12 numeros en espera raqueta y marcadores y tal
 	char cad[200];
-	int n=read(tuberia_coordenadas,cad,sizeof(cad));
+	//int n=read(tuberia_coordenadas,cad,sizeof(cad));
+	
+	//p5
+	int n=comunicacion.Receive(cad,sizeof(cad));  //recibe coordenadas
+	
 	if(n<=0)
 		exit(0);
 	sscanf(cad,"%f %f %f %f %f %f %f %f %f %f %d %d", &esfera.centro.x,&esfera.centro.y, &jugador1.x1,&jugador1.y1,&jugador1.x2,&jugador1.y2, &jugador2.x1,&jugador2.y1,&jugador2.x2,&jugador2.y2, &puntos1, &puntos2);
@@ -220,7 +227,9 @@ void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 	//p4
 	char cad[100];
 	sprintf(cad,"%c",key);
-	write(tuberia_teclas,cad,strlen(cad)+1);
+        //write(tuberia_teclas,cad,strlen(cad)+1);
+	//p5
+	comunicacion.Send(cad,strlen(cad)+1);  //send teclas
 	
 }
 
@@ -231,7 +240,7 @@ void CMundo::Init()
 	puntos2=0;
 
 //p4
-	// tuberia cliente -> servidor (teclas): la crea el cliente
+	/*// tuberia cliente -> servidor (teclas): la crea el cliente
 	unlink("FIFO_TECLAS");
 	if(mkfifo("FIFO_TECLAS",0600)<0)
 	{
@@ -252,7 +261,20 @@ void CMundo::Init()
 	{
 		perror("No puede abrirse el FIFO de teclas");
 		exit(1);
+	}*/
+
+//p5
+	char ip[]="127.0.0.1";
+	char nombre[100];
+	printf("Introduce tu nombre: ");
+	scanf("%s",nombre);
+	if(comunicacion.Connect(ip,4000)<0)
+	{
+		perror("No puede conectarse al servidor. Arranca primero el servidor");
+		exit(1);
 	}
+	comunicacion.Send(nombre,strlen(nombre)+1);
+
 
 //p4
 

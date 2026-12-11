@@ -9,6 +9,9 @@
 //p4
 #include <pthread.h>
 
+//p5
+#include "Socket.h"
+
 #include "Plano.h"
 
 #if _MSC_VER > 1000
@@ -46,9 +49,12 @@ public:
         int tuberia;
 
 //p4
-	int tuberia_coordenadas;
-	int tuberia_teclas;
+	//int tuberia_coordenadas;
+	//int tuberia_teclas;
 	pthread_t thid1;
+//p5
+	Socket conexion;
+	Socket comunicacion;
 
 //p3
 	//DatosMemCompartida *pdatos;

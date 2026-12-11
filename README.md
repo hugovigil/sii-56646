@@ -54,3 +54,18 @@ fichero y, leyendo la posición de la esfera y de la raqueta, decide si ésta su
 Para ejecutarlo, abrir tres terminales en workspace/build y lanzar por este orden:
 ./logger, ./tenis y ./bot
 La raqueta derecha se sigue controlando con las teclas o y l.
+
+
+## Práctica 4: arquitectura cliente-servidor con FIFO e hilos
+
+El juego se separa en servidor (lógica, física y marcador) y cliente (dibujo, teclado y bot).
+Se comunican con dos FIFO: FIFO_COORDENADAS (servidor a cliente) y FIFO_TECLAS (cliente a servidor).
+El servidor recibe las teclas en un hilo (pthread). El logger sigue con el servidor y el bot con el cliente.
+
+## Práctica 5: comunicación mediante sockets
+
+Los FIFO entre cliente y servidor se sustituyen por sockets (clase Socket).
+El servidor escucha en el puerto 4000, acepta al cliente, recibe su nombre y le envía las coordenadas.
+El cliente pide un nombre, se conecta (127.0.0.1) y envía las teclas al servidor.
+
+Orden de ejecución en workspace/build: ./logger, ./servidor, ./cliente y ./bot

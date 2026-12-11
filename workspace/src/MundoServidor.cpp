@@ -45,7 +45,11 @@ void CMundo::RecibeComandosJugador()
 	while (1) {
 		usleep(10);
 		char cad[100];
-		read(tuberia_teclas, cad, sizeof(cad));
+	        //read(tuberia_teclas, cad, sizeof(cad));
+		//p5
+		int n=comunicacion.Receive(cad,sizeof(cad));  //recibe socket
+		if(n<=0)
+			break;
 		unsigned char key;
 		sscanf(cad,"%c",&key);
 		if(key=='s')jugador1.velocidad.y=-4;
@@ -69,9 +73,13 @@ CMundo::~CMundo()
     //munmap(pdatos,sizeof(DatosMemCompartida));
 
 //p4
-	close(tuberia_coordenadas);
-	unlink("FIFO_COORDENADAS");
-	close(tuberia_teclas);
+	//close(tuberia_coordenadas);
+	//unlink("FIFO_COORDENADAS");
+	//close(tuberia_teclas);
+
+//p5
+	comunicacion.Close();
+	conexion.Close();
 }
 
 void CMundo::InitGL()
@@ -220,7 +228,10 @@ jugador1.Mueve(0.025f);
 	
 	//p4
 	sprintf(cad,"%f %f %f %f %f %f %f %f %f %f %d %d", esfera.centro.x,esfera.centro.y,      jugador1.x1,jugador1.y1,jugador1.x2,jugador1.y2,jugador2.x1,jugador2.y1,jugador2.x2,jugador2.y2, puntos1, puntos2);
-	write(tuberia_coordenadas,cad,sizeof(cad)); 
+	
+	//write(tuberia_coordenadas,cad,sizeof(cad));
+	//p5
+	comunicacion.Send(cad,sizeof(cad));  //enviar coord por socket
 	
 	
 	//OPCIONAL, LO DE QUE TERMINE A LOS 3 pts
@@ -258,7 +269,7 @@ void CMundo::Init()
 	}
 	
 //p4
-		// tuberia servidor -> cliente (coordenadas): la crea el servidor
+		/*// tuberia servidor -> cliente (coordenadas): la crea el servidor
 	unlink("FIFO_COORDENADAS");
 	if(mkfifo("FIFO_COORDENADAS",0600)<0)
 	{
@@ -278,9 +289,17 @@ void CMundo::Init()
 	{
 		perror("No puede abrirse el FIFO de teclas");
 		exit(1);
-	}
+	}*/
 //p4
-	
+
+//p5    //espera al cliente y tal
+	char ip[]="127.0.0.1";
+	conexion.InitServer(ip,4000);
+	comunicacion=conexion.Accept();
+	char nombre[100];
+	comunicacion.Receive(nombre,sizeof(nombre));
+	printf("%s se ha conectado\n",nombre);
+//p5	
 	
 //p3
 

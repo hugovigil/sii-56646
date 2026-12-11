@@ -6,6 +6,9 @@
 #define AFX_MUNDO_H__9510340A_3D75_485F_93DC_302A43B8039A__INCLUDED_
 
 #include <vector>
+//p5
+#include "Socket.h"
+
 #include "Plano.h"
 
 #if _MSC_VER > 1000
@@ -41,8 +44,11 @@ public:
 
         //int tuberia;
 //p4
-	int tuberia_coordenadas;
-	int tuberia_teclas;
+	//int tuberia_coordenadas;
+	//int tuberia_teclas;
+	
+//p5
+	Socket comunicacion;
 
 
 //p3
